@@ -1,56 +1,56 @@
-import type { Metadata } from "next";
-import { Inter } from "next/font/google";
-
 import "./globals.css";
-import { ThemeProvider } from "./provider";
-
-const inter = Inter({ subsets: ["latin"] });
-
-export const metadata: Metadata = {
-  title: "Felipe Fontana | Portfolio",
-  description:
-    "Desarrollador full-stack especializado en crear aplicaciones web y móviles intuitivas y eficientes. Experiencia en React, Next.js, Node.js y soluciones centradas en el usuario. Explora mi portafolio para ver proyectos de e-banking, IoT y más.",
-};
-
 export default function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" suppressHydrationWarning>
-      <meta name="description" content={metadata.description ?? ""} />
-      <meta
-        name="keywords"
-        content="desarrollo web, diseño web, páginas web, landing page, SEO, sitios responsivos, desarrollo de software, paginas web personalizadas, felipe, felipe fontana, fontana felipe, fontana, botta, developer, dev, uruguayo, mobile, react, react native"
-      />
-      <meta name="author" content="Felipe Fontana" />
-      <meta
-        property="og:title"
-        content="Felipe Fontana | Desarrollo Web Profesional"
-      />
-      <meta property="og:description" content={metadata.description ?? ""} />
-      <meta property="og:image" content="logo.png" />
-      <meta property="og:url" content="https://ffontana.dev" />
-      <meta property="og:type" content="website" />
-      <meta
-        name="twitter:title"
-        content="Felipe Fontana | Desarrollo Web Profesional"
-      />
-      <meta name="twitter:description" content={metadata.description ?? ""} />
+    <html lang="en">
       <head>
-        <link rel="icon" href="/logo.png" sizes="any" />
+        <meta charSet="UTF-8" />
+        <meta
+          name="viewport"
+          content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no"
+        />
+        <title>
+          ffontana.dev — Desarrollo Web, UI/UX y Proyectos Creativos
+        </title>
+        <meta
+          name="description"
+          content="Soy Felipe Fontana. Diseño experiencias digitales con enfoque en UI/UX, desarrollo web y creatividad tecnológica. Explora mi showroom interactivo."
+        />
+        <meta name="author" content="Felipe Fontana" />
+        <meta name="robots" content="index, follow" />
+        <meta name="theme-color" content="#000000" />
+
+        <meta property="og:type" content="website" />
+        <meta property="og:url" content="https://ffontana.dev/" />
+        <meta
+          property="og:title"
+          content="ffontana.dev — Desarrollo Web y Experiencias Creativas"
+        />
+        <meta
+          property="og:description"
+          content="Explora el showroom de experiencias interactivas creadas por Felipe Fontana. Diseño digital con enfoque UI/UX y tecnología."
+        />
+        <meta property="og:image" content="https://ffontana.dev/og-image.jpg" />
+        <meta name="twitter:card" content="summary_large_image" />
+        <meta
+          name="twitter:title"
+          content="ffontana.dev — Desarrollo Web y Experiencias Creativas"
+        />
+        <meta
+          name="twitter:description"
+          content="Explora el showroom de experiencias interactivas creadas por Felipe Fontana. Diseño digital con enfoque UI/UX y tecnología."
+        />
+        <meta
+          name="twitter:image"
+          content="https://ffontana.dev/og-image.jpg"
+        />
+
+        <link rel="icon" href="/favicon.ico" />
       </head>
-      <body className={inter.className}>
-        <ThemeProvider
-          attribute="class"
-          defaultTheme="dark"
-          enableSystem
-          disableTransitionOnChange
-        >
-          {children}
-        </ThemeProvider>
-      </body>
+      <body>{children}</body>
     </html>
   );
 }
