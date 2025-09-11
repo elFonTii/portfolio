@@ -1,6 +1,6 @@
 
 import * as THREE from 'three';
-import { Block } from '.';
+import { Block } from './block_types';
 
 
 

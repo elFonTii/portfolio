@@ -1,11 +1,18 @@
 import * as THREE from 'three';
-import { Block, BlockRegistry } from '@/lib/three';
+import { Block } from './block_types';
+import { BlockRegistry } from './blocks';
+
+// Instanced voxel chunk builder utilities
 
 export type InstancingResult = {
   group: THREE.Group;
   meshes: Partial<Record<Block, THREE.InstancedMesh>>;
 };
 
+/**
+ * Counts how many instances of each Block type are present in the grid.
+ * Used to preallocate InstancedMesh capacity per material.
+ */
 export function countBlocks(grid: Uint8Array, CHUNK: number) {
   const counts: Record<Block, number> = {
     [Block.Air]: 0,

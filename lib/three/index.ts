@@ -6,37 +6,25 @@ export * from './instancing';
 export * from './materials';
 export * from './textures';
 export * from './resize';
+export * from './renderer';
+export * from './geometry';
+export * from './scene';
+export * from './input';
+export * from './block_defs';
 import * as THREE from 'three';
-
-export enum Block {
-  Air = 0,
-  Grass = 1,
-  Dirt = 2,
-  Stone = 3,
-  RedFlower = 4,
-  OrangeFlower = 5,
-  PinkFlower = 6,
-  WhiteFlower = 7,
-  Gizmos = 8,
-}
-
-export type WorldConfiguration = { 
-    CHUNK: number
-    CAMERA_INITIAL_POSITION: THREE.Vector3
-    WORLD_BASE_BLOCK: Block
-    RENDERER_CONFIG: THREE.WebGLRendererParameters
-};
+export * from './block_types';
+import { Block, WorldConfiguration } from './block_types';
 
 export const WorldConfiguraton: WorldConfiguration = { 
-    CHUNK: 64,
-    CAMERA_INITIAL_POSITION: new THREE.Vector3(0,40, 80),
-    WORLD_BASE_BLOCK: Block.Stone,
-    RENDERER_CONFIG: {
-        antialias: true,
-        alpha: true,
-        depth: true,
-        powerPreference: 'high-performance'
-    }
+  CHUNK: 64,
+  CAMERA_INITIAL_POSITION: new THREE.Vector3(0,40, 80),
+  WORLD_BASE_BLOCK: Block.Stone,
+  RENDERER_CONFIG: {
+    antialias: true,
+    alpha: true,
+    depth: true,
+    powerPreference: 'low-power'
+  }
 };
 
 // CHUNK = 8 -> 8^3 = 512 voxels

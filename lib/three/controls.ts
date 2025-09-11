@@ -67,6 +67,10 @@ export type FlyOptions = {
   autoForward?: boolean;
 };
 
+/**
+ * Thin wrapper over three/examples FlyControls with sensible defaults.
+ * Call `controls.update(delta)` every frame with a delta in seconds.
+ */
 export const createFlyCameraController = (
   camera: THREE.PerspectiveCamera,
   renderer: THREE.WebGLRenderer,
@@ -82,6 +86,10 @@ export const createFlyCameraController = (
   return { controls };
 };
 
+/**
+ * Pointer lock FPS controller. Use `enable()` on a user gesture to lock the pointer,
+ * and `disable()` to unlock.
+ */
 export const createPointerLockController = (
   camera: THREE.PerspectiveCamera,
   renderer: THREE.WebGLRenderer

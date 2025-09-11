@@ -1,5 +1,7 @@
 import * as THREE from 'three';
 
+// Utility: adjust renderer size and camera to fit the voxel world nicely
+
 /**
  * Encapsula el cálculo de cámara + renderer para encuadrar el cubo instanciado.
  */

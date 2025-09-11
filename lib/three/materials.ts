@@ -2,6 +2,12 @@ import * as THREE from 'three';
 import { createTexture } from './textures';
 
 /**
+ * Standard PBR material factory for this project.
+ * - Accepts a hex color string (e.g. "#003A4A") or a texture URL.
+ * - Uses roughness=1 and metalness=0 for a matte voxel look by default.
+ */
+
+/**
  * Crea un MeshStandardMaterial con un map usando la imagen provista.
  * Mantiene defaults razonables para look “minecraft” pero
  */

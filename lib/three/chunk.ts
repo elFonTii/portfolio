@@ -1,4 +1,4 @@
-import { Block } from '.';
+import { Block } from './block_types';
 
 
 /** Indexador 3D -> 1D para un grid cúbico CHUNK^3 */
