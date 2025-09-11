@@ -1,7 +1,7 @@
 import * as THREE from 'three';
-import { Block } from './block_types';
 import { BlockRegistry } from './blocks';
 import { createStandardMaterial } from './materials';
+import { Block } from './block_types';
 
 export type BlockMaterialDef = {
   type: Block;
@@ -50,3 +50,4 @@ export function createDefaultBlockRegistry(
   }
   return registry;
 }
+

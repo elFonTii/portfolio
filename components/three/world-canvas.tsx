@@ -19,6 +19,7 @@ import {
 
 
 import { PaintLayer, TerrainRelief } from '@/lib/three/surface_details';
+import { idx } from '@/lib/three/chunk';
 
 type WorldCanvasProps = { className?: string };
 
@@ -57,17 +58,62 @@ export const WorldCanvas: React.FC<WorldCanvasProps> = ({ className}) => {
     // --- Geometría y chunk
     const blockGeometry = createBlockGeometry();
     const voxel_grid = generateChunk(CHUNK, BASE_BLOCK);
-    TerrainRelief(voxel_grid, CHUNK, { scale: 0.16, threshold: 0.72, mode: '3d', fill: Block.Air });
-    TerrainRelief(voxel_grid, CHUNK, { scale: 0.04, mode: 'surface' });
 
-    PaintLayer(voxel_grid as any, CHUNK, BASE_BLOCK, Block.Grass, 2, 'xyz', 'contiguous');
-    PaintLayer(voxel_grid as any, CHUNK, BASE_BLOCK, Block.Dirt, Math.random() * 4 + 1, 'xyz', 'any');
-    // PaintLayer(voxel_grid as any, CHUNK, Block.Dirt, Block.Grass);
+    // Offload noise-heavy steps to API: fetch 3D caves noise and 2D surface noise
+    let chunkGroup: THREE.Group | null = null;
+    let disposed = false;
+    const buildChunk = async () => {
+      try {
+        // 3D noise for caves
+        const cavesScale = 0.16;
+        const cavesThreshold = 0.72;
+        const cavesRes = await fetch(`/api/chunk/noise?dim=3d&size=${CHUNK}&scale=${cavesScale}&seed=seed&cx=0&cy=0&cz=0`, { cache: 'force-cache' });
+        const cavesBuf = await cavesRes.arrayBuffer();
+        const caves = new Float32Array(cavesBuf);
+        for (let x = 0; x < CHUNK; x++) {
+          for (let y = 0; y < CHUNK; y++) {
+            for (let z = 0; z < CHUNK; z++) {
+              const i = idx(x, y, z, CHUNK);
+              if (caves[i] > cavesThreshold) voxel_grid[i] = Block.Air;
+            }
+          }
+        }
 
+        // 2D surface heightmap
+        const surfaceScale = 0.04;
+        const surfaceRes = await fetch(`/api/chunk/noise?dim=2d&axes=xz&size=${CHUNK}&scale=${surfaceScale}&seed=seed&cx=0&cz=0`, { cache: 'force-cache' });
+        const surfaceBuf = await surfaceRes.arrayBuffer();
+        const surface = new Float32Array(surfaceBuf); // index: x + z * CHUNK
+        for (let x = 0; x < CHUNK; x++) {
+          for (let z = 0; z < CHUNK; z++) {
+            const h = surface[x + z * CHUNK];
+            const maxY = Math.floor(h * CHUNK);
+            for (let y = CHUNK - 1; y > maxY; y--) {
+              voxel_grid[idx(x, y, z, CHUNK)] = Block.Air;
+            }
+          }
+        }
 
+        // Paint layers (still client-side, light)
+        PaintLayer(voxel_grid as any, CHUNK, BASE_BLOCK, Block.Grass, 2, 'xyz', 'contiguous');
+        PaintLayer(voxel_grid as any, CHUNK, BASE_BLOCK, Block.Dirt, Math.random() * 4 + 1, 'xyz', 'any');
 
-    const { group: chunkGroup } = buildInstancedChunk(voxel_grid, CHUNK, blockGeometry, registry);
-    worldGroup.add(chunkGroup);
+      } catch (e) {
+        // Fallback to local generation if API fails
+        console.log("[WorldCanvas] Error fetching noise data, falling back to local generation");
+        TerrainRelief(voxel_grid, CHUNK, { scale: 0.16, threshold: 0.72, mode: '3d', fill: Block.Air });
+        TerrainRelief(voxel_grid, CHUNK, { scale: 0.04, mode: 'surface' });
+        PaintLayer(voxel_grid as any, CHUNK, BASE_BLOCK, Block.Grass, 2, 'xyz', 'contiguous');
+        PaintLayer(voxel_grid as any, CHUNK, BASE_BLOCK, Block.Dirt, Math.random() * 4 + 1, 'xyz', 'any');
+      }
+
+      if (disposed) return;
+      const built = buildInstancedChunk(voxel_grid, CHUNK, blockGeometry, registry);
+      chunkGroup = built.group;
+      worldGroup.add(chunkGroup);
+    };
+
+    buildChunk();
 
 
     // --- Pointer Lock Controls
@@ -136,7 +182,8 @@ export const WorldCanvas: React.FC<WorldCanvasProps> = ({ className}) => {
       canvas.removeEventListener('click', enable);
       disposeKeys();
 
-      disposeObject(chunkGroup);
+      disposed = true;
+      if (chunkGroup) disposeObject(chunkGroup);
       for (const mat of registry.allMaterials()) mat.dispose();
 
       scene.remove(worldGroup, sun);
