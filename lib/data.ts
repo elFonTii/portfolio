@@ -43,7 +43,7 @@ export const particlesOptions = {
       animation: {
         enable: true,
         speed: 0.5,
-        minimumValue: 0.3,
+        minimumValue: 0.5,
         sync: false,
       },
     },
@@ -58,18 +58,18 @@ export const particlesOptions = {
     },
     move: {
       enable: true,
-      speed: 0.1,
+      speed: 1,
       direction: MoveDirection.none,
       random: true,
       straight: false,
       outModes: {
-        default: OutMode.bounce,
+        default: OutMode.destroy,
       },
       trail: {
         enable: false,
         length: 10,
         fill: {
-          color: "#000000", // o un degradado espacial
+          color: "#000", // o un degradado espacial
         },
       },
     },
@@ -90,7 +90,7 @@ export const particlesOptions = {
       repulse: {
         distance: 300,
         duration: 8,
-        speed: 45, // Velocidad de repulsión
+        speed: 10, // Velocidad de repulsión
       },
       attract: {
         distance: 200, // Distancia máxima para conectar partículas con líneas
@@ -102,7 +102,7 @@ export const particlesOptions = {
   emitters: {
     direction: "none",
     rate: {
-      quantity: 2,
+      quantity: 50,
       delay: 0.1,
     },
     size: {
@@ -115,6 +115,8 @@ export const particlesOptions = {
     },
   },
 };
+
+export const showLandingPackages = false;
 
 export const landingPackages = [
   {
