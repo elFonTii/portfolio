@@ -16,14 +16,14 @@ export * from './block_types';
 import { Block, WorldConfiguration } from './block_types';
 
 export const WorldConfiguraton: WorldConfiguration = { 
-  CHUNK: 64,
-  CAMERA_INITIAL_POSITION: new THREE.Vector3(0,40, 80),
+  CHUNK: 32,
+  CAMERA_INITIAL_POSITION: new THREE.Vector3(0,20, 80),
   WORLD_BASE_BLOCK: Block.Stone,
   RENDERER_CONFIG: {
     antialias: true,
     alpha: true,
     depth: true,
-    powerPreference: 'low-power'
+    powerPreference: 'default'
   }
 };
 

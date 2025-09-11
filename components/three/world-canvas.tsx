@@ -17,23 +17,17 @@ import {
   updateSunFromCamera,
 } from '@/lib/three';
 
-
 import { PaintLayer, TerrainRelief } from '@/lib/three/surface_details';
-import { idx } from '@/lib/three/chunk';
 
 type WorldCanvasProps = { className?: string };
-
-
 
 const CHUNK = WorldConfiguraton.CHUNK;
 const TARGET = new THREE.Vector3(0, 0, 0);
 const CAMERA_INITIAL_POSITION = WorldConfiguraton.CAMERA_INITIAL_POSITION;
 const BASE_BLOCK = WorldConfiguraton.WORLD_BASE_BLOCK;
+const WORLD_SEED = '1';
+const VIEW_RADIUS = 6; // number of chunks around camera in X/Z
 
-/**
- * Canvas Three.js que renderiza un “chunk” voxel estilo Minecraft usando InstancedMesh,
- * ahora con cámara FPS (free look) usando PointerLockControls.
- */
 export const WorldCanvas: React.FC<WorldCanvasProps> = ({ className}) => {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -42,90 +36,96 @@ export const WorldCanvas: React.FC<WorldCanvasProps> = ({ className}) => {
     const container = containerRef.current!;
     const canvas = canvasRef.current!;
 
-    // --- Renderer
+    // Renderer
     const renderer = new THREE.WebGLRenderer({
       canvas,
       ...WorldConfiguraton.RENDERER_CONFIG
     });
-
     setupRenderer(renderer);
 
-    // --- Scene bootstrap
+    // Scene bootstrap
     const { scene, camera, sun, worldGroup, loader, registry } = createSceneContext();
 
-    // --- Materials/blocks are now registered centrally in createSceneContext()
-
-    // --- Geometría y chunk
+    // Chunk streaming
     const blockGeometry = createBlockGeometry();
-    const voxel_grid = generateChunk(CHUNK, BASE_BLOCK);
-
-    // Offload noise-heavy steps to API: fetch 3D caves noise and 2D surface noise
-    let chunkGroup: THREE.Group | null = null;
+    const loaded = new Map<string, THREE.Group>();
+    const inflight = new Set<string>();
     let disposed = false;
-    const buildChunk = async () => {
+
+    const keyOf = (cx: number, cz: number) => `${cx},${cz}`;
+
+    const loadChunkAt = async (cx: number, cz: number) => {
+      const key = keyOf(cx, cz);
+      if (loaded.has(key) || inflight.has(key) || disposed) return;
+      inflight.add(key);
       try {
-        // 3D noise for caves
-        const cavesScale = 0.16;
-        const cavesThreshold = 0.72;
-        const cavesRes = await fetch(`/api/chunk/noise?dim=3d&size=${CHUNK}&scale=${cavesScale}&seed=seed&cx=0&cy=0&cz=0`, { cache: 'force-cache' });
-        const cavesBuf = await cavesRes.arrayBuffer();
-        const caves = new Float32Array(cavesBuf);
-        for (let x = 0; x < CHUNK; x++) {
-          for (let y = 0; y < CHUNK; y++) {
-            for (let z = 0; z < CHUNK; z++) {
-              const i = idx(x, y, z, CHUNK);
-              if (caves[i] > cavesThreshold) voxel_grid[i] = Block.Air;
-            }
-          }
+        const url = `/api/chunk?size=${CHUNK}&seed=${encodeURIComponent(WORLD_SEED)}&base=${BASE_BLOCK}&cx=${cx}&cy=0&cz=${cz}&surfaceScale=0.04&cavesScale=0.16&cavesThreshold=0.72&grassDepth=2&dirtDepth=3`;
+        const res = await fetch(url, { cache: 'force-cache' });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const buf = await res.arrayBuffer();
+        const grid = new Uint8Array(buf);
+        if (disposed) return;
+        const { group } = buildInstancedChunk(grid, CHUNK, blockGeometry, registry);
+        // Add a bounding box helper around the chunk in local space
+        const half = CHUNK / 2;
+        const box = new THREE.Box3(
+          new THREE.Vector3(-half, -half, -half),
+          new THREE.Vector3(half, half, half)
+        );
+        const helper = new THREE.Box3Helper(box, 0x00ffff);
+        // Subtle styling for better readability
+        (helper.material as THREE.LineBasicMaterial).transparent = true;
+        (helper.material as THREE.LineBasicMaterial).opacity = 0.4;
+        group.add(helper);
+        group.position.set(cx * CHUNK, 0, cz * CHUNK);
+        worldGroup.add(group);
+        loaded.set(key, group);
+      } catch (err) {
+        // Fallback: local generation
+        const local = generateChunk(CHUNK, BASE_BLOCK);
+        TerrainRelief(local, CHUNK, { scale: 0.16, threshold: 0.72, mode: '3d', fill: Block.Air });
+        TerrainRelief(local, CHUNK, { scale: 0.04, mode: 'surface' });
+        PaintLayer(local as any, CHUNK, BASE_BLOCK, Block.Grass, 2, 'xyz', 'contiguous');
+        PaintLayer(local as any, CHUNK, BASE_BLOCK, Block.Dirt, Math.random() * 4 + 1, 'xyz', 'any');
+        if (!disposed) {
+          const { group } = buildInstancedChunk(local, CHUNK, blockGeometry, registry);
+          group.position.set(cx * CHUNK, 0, cz * CHUNK);
+          worldGroup.add(group);
+          loaded.set(key, group);
         }
-
-        // 2D surface heightmap
-        const surfaceScale = 0.04;
-        const surfaceRes = await fetch(`/api/chunk/noise?dim=2d&axes=xz&size=${CHUNK}&scale=${surfaceScale}&seed=seed&cx=0&cz=0`, { cache: 'force-cache' });
-        const surfaceBuf = await surfaceRes.arrayBuffer();
-        const surface = new Float32Array(surfaceBuf); // index: x + z * CHUNK
-        for (let x = 0; x < CHUNK; x++) {
-          for (let z = 0; z < CHUNK; z++) {
-            const h = surface[x + z * CHUNK];
-            const maxY = Math.floor(h * CHUNK);
-            for (let y = CHUNK - 1; y > maxY; y--) {
-              voxel_grid[idx(x, y, z, CHUNK)] = Block.Air;
-            }
-          }
-        }
-
-        // Paint layers (still client-side, light)
-        PaintLayer(voxel_grid as any, CHUNK, BASE_BLOCK, Block.Grass, 2, 'xyz', 'contiguous');
-        PaintLayer(voxel_grid as any, CHUNK, BASE_BLOCK, Block.Dirt, Math.random() * 4 + 1, 'xyz', 'any');
-
-      } catch (e) {
-        // Fallback to local generation if API fails
-        console.log("[WorldCanvas] Error fetching noise data, falling back to local generation");
-        TerrainRelief(voxel_grid, CHUNK, { scale: 0.16, threshold: 0.72, mode: '3d', fill: Block.Air });
-        TerrainRelief(voxel_grid, CHUNK, { scale: 0.04, mode: 'surface' });
-        PaintLayer(voxel_grid as any, CHUNK, BASE_BLOCK, Block.Grass, 2, 'xyz', 'contiguous');
-        PaintLayer(voxel_grid as any, CHUNK, BASE_BLOCK, Block.Dirt, Math.random() * 4 + 1, 'xyz', 'any');
+      } finally {
+        inflight.delete(key);
       }
-
-      if (disposed) return;
-      const built = buildInstancedChunk(voxel_grid, CHUNK, blockGeometry, registry);
-      chunkGroup = built.group;
-      worldGroup.add(chunkGroup);
     };
 
-    buildChunk();
+    const ensureChunksAround = (cx: number, cz: number) => {
+      for (let dz = -VIEW_RADIUS; dz <= VIEW_RADIUS; dz++) {
+        for (let dx = -VIEW_RADIUS; dx <= VIEW_RADIUS; dx++) {
+          loadChunkAt(cx + dx, cz + dz);
+        }
+      }
+      // prune far chunks
+      for (const [key, group] of loaded) {
+        const [gx, gz] = key.split(',').map((n) => parseInt(n, 10));
+        if (Math.abs(gx - cx) > VIEW_RADIUS + 1 || Math.abs(gz - cz) > VIEW_RADIUS + 1) {
+          worldGroup.remove(group);
+          disposeObject(group);
+          loaded.delete(key);
+        }
+      }
+    };
 
+    // Initial chunks
+    ensureChunksAround(Math.round(CAMERA_INITIAL_POSITION.x / CHUNK), Math.round(CAMERA_INITIAL_POSITION.z / CHUNK));
 
-    // --- Pointer Lock Controls
+    // Pointer Lock Controls
     const { controls, enable } = createPointerLockController(camera, renderer);
-
-    // Enable pointer lock on click
     canvas.addEventListener('click', enable);
 
     // Movement keys
     const { keys, dispose: disposeKeys } = createKeyTracker(document);
 
-    // --- Fit + Resize
+    // Fit + Resize
     const fit = () => fitRendererAndCamera(container, renderer, camera, TARGET, CHUNK, CAMERA_INITIAL_POSITION);
     fit();
     const onResize = () => fit();
@@ -135,47 +135,48 @@ export const WorldCanvas: React.FC<WorldCanvasProps> = ({ className}) => {
     const clock = new THREE.Clock();
     const lastCamPos = new THREE.Vector3(Infinity, Infinity, Infinity);
     const MAX_DT = 0.05;
-    const speed = 10;
-    
+    const speed = 30;
+    let lastChunkX = NaN;
+    let lastChunkZ = NaN;
 
-
-    // --- Game Loop
+    // Game Loop
     function updateLoop() {
       const delta = Math.min(clock.getDelta(), MAX_DT);
-    
-      // ---- branchless input axes (WASD + Space/Shift)
+
+      // WASD + Space/Shift
       const vx = (keys['KeyD'] ? 1 : 0) - (keys['KeyA'] ? 1 : 0);
       const vz = (keys['KeyS'] ? 1 : 0) - (keys['KeyW'] ? 1 : 0);
       const vy = (keys['Space'] ? 1 : 0) - (keys['ShiftLeft'] ? 1 : 0);
-    
-      // ---- normalize only if needed
+
       const lenSq = vx*vx + vy*vy + vz*vz;
       if (lenSq > 0 && controls.isLocked) {
         const scale = (speed * delta) / Math.sqrt(lenSq);
         const dx = vx * scale;
         const dy = vy * scale;
         const dz = vz * scale;
-    
-        // PointerLockControls expects right/forward distances
         controls.moveRight(dx);
         controls.moveForward(-dz);
         camera.position.y += dy;
       }
-    
-      // (Manhattan distance avoids a sqrt)
+
       if (lastCamPos.manhattanDistanceTo(camera.position) > 1e-4) {
         lastCamPos.copy(camera.position);
         updateSunFromCamera(sun, camera, TARGET, CHUNK * 2);
+        const ccx = Math.round(camera.position.x / CHUNK);
+        const ccz = Math.round(camera.position.z / CHUNK);
+        if (ccx !== lastChunkX || ccz !== lastChunkZ) {
+          lastChunkX = ccx; lastChunkZ = ccz;
+          ensureChunksAround(ccx, ccz);
+        }
       }
-    
+
       renderer.render(scene, camera);
       RequestFrame = window.requestAnimationFrame(updateLoop);
     }
 
-
     updateLoop();
 
-    // --- Cleanup
+    // Cleanup
     return () => {
       window.cancelAnimationFrame(RequestFrame);
       window.removeEventListener('resize', onResize);
@@ -183,9 +184,9 @@ export const WorldCanvas: React.FC<WorldCanvasProps> = ({ className}) => {
       disposeKeys();
 
       disposed = true;
-      if (chunkGroup) disposeObject(chunkGroup);
+      for (const [, group] of loaded) disposeObject(group);
+      loaded.clear();
       for (const mat of registry.allMaterials()) mat.dispose();
-
       scene.remove(worldGroup, sun);
       renderer.dispose();
     };

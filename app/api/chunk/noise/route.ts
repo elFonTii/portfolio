@@ -50,7 +50,6 @@ function keyOf(p: Params) {
 function computeNoise(p: Params): Float32Array {
   const { size: S, seed, scale, dim, axes, cx, cy, cz } = p;
 
-  // Seed noise from string; hash to [0,1)
   // Minimal inline conversion to unit float
   let s = hash32(seed) >>> 0;
   const unit = (s & 0x7ffffff) / 0x8000000;
