@@ -6,8 +6,41 @@ import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { ExternalLink, Github, Play, Filter } from "lucide-react"
 import Image from "next/image"
+import { ProjectGallery, type ProjectPhase } from "@/components/project-gallery"
 
-const projects = [
+type Project = {
+  id: number
+  title: string
+  description: string
+  image: string
+  technologies: string[]
+  category: string
+  demoUrl: string
+  githubUrl: string
+  featured: boolean
+  gallery?: ProjectPhase[]
+}
+
+const projects: Project[] = [
+  {
+    id: 2,
+    title: "efengine — Motor gráfico C++/OpenGL",
+    description:
+      "Motor gráfico educativo construido desde cero en C++17 y OpenGL 4.5 Core: pipeline PBR completo (albedo, normal, AO, roughness, metallic), arquitectura RAII sin excepciones ni new/delete crudos, grafo de escena con cámara orbital y gestor de recursos con caché. Actualmente desarrollo efecom, un Render Hardware Interface (RHI) para abstraer el backend gráfico.",
+    image: "/efengine-fase-3.svg",
+    gallery: [
+      { src: "/efengine-fase-1.svg", phase: "Fase 1 · Ventana & contexto", caption: "GLFW + GLAD y bucle principal" },
+      { src: "/efengine-fase-2.svg", phase: "Fase 2 · Renderer básico", caption: "Mallas, VAO/VBO y shaders GLSL" },
+      { src: "/efengine-fase-3.svg", phase: "Fase 3 · Pipeline PBR", caption: "Materiales y texturas físicas" },
+      { src: "/efengine-fase-4.svg", phase: "Fase 4 · Escena & cámara", caption: "Grafo de escena, cámara orbital e iluminación" },
+      { src: "/efengine-fase-5.svg", phase: "Fase 5 · efecom (RHI)", caption: "Render Hardware Interface — en progreso" },
+    ],
+    technologies: ["C++17", "OpenGL 4.5", "GLFW", "GLAD", "GLM", "Assimp", "CMake", "PBR"],
+    category: "graphics",
+    demoUrl: "#",
+    githubUrl: "https://github.com/elFonTii/efengine",
+    featured: true
+  },
   {
     id: 1,
     title: "E-commerce Platform",
@@ -80,6 +113,7 @@ const categories = [
   { id: "all", name: "Todos", icon: "🎯" },
   { id: "frontend", name: "Frontend", icon: "🎨" },
   { id: "fullstack", name: "Full Stack", icon: "⚡" },
+  { id: "graphics", name: "Gráficos & Sistemas", icon: "🎮" },
   { id: "ai", name: "IA & Bots", icon: "🤖" },
   { id: "mobile", name: "Móvil", icon: "📱" }
 ]
@@ -133,41 +167,48 @@ export function ProjectsSection() {
                 project.featured ? "ring-1 ring-[#B13BFF]/20" : ""
               }`}
             >
-              {/* Project Image */}
+              {/* Project Image / Phase gallery */}
               <div className="relative h-48 overflow-hidden">
-                <Image
-                  src={project.image}
-                  alt={`${project.title} - Proyecto de desarrollo web`}
-                  fill
-                  className="object-cover group-hover:scale-110 transition-transform duration-500"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
+                {project.gallery && project.gallery.length > 0 ? (
+                  // Galería de fases embebida (motor gráfico, etc.)
+                  <ProjectGallery images={project.gallery} alt={project.title} />
+                ) : (
+                  <>
+                    <Image
+                      src={project.image}
+                      alt={`${project.title} - Proyecto de desarrollo web`}
+                      fill
+                      className="object-cover group-hover:scale-110 transition-transform duration-500"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
+
+                    {/* Overlay with action buttons */}
+                    <div className="absolute inset-0 bg-black/80 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center gap-4">
+                      <Button
+                        size="sm"
+                        className="bg-[#B13BFF] hover:bg-[#A4DD00] text-black"
+                        onClick={() => window.open(project.demoUrl, '_blank')}
+                      >
+                        <Play className="w-4 h-4 mr-2" />
+                        Demo
+                      </Button>
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        className="border-white text-[#B13BFF] hover:bg-white hover:text-black"
+                        onClick={() => window.open(project.githubUrl, '_blank')}
+                      >
+                        <Github className="w-4 h-4 mr-2" />
+                        Código
+                      </Button>
+                    </div>
+                  </>
+                )}
                 {project.featured && (
-                  <Badge className="absolute top-4 right-4 bg-[#B13BFF] text-black">
+                  <Badge className="absolute top-4 right-4 z-20 bg-[#B13BFF] text-black">
                     Destacado
                   </Badge>
                 )}
-                
-                {/* Overlay with action buttons */}
-                <div className="absolute inset-0 bg-black/80 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center gap-4">
-                  <Button
-                    size="sm"
-                    className="bg-[#B13BFF] hover:bg-[#A4DD00] text-black"
-                    onClick={() => window.open(project.demoUrl, '_blank')}
-                  >
-                    <Play className="w-4 h-4 mr-2" />
-                    Demo
-                  </Button>
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    className="border-white text-[#B13BFF] hover:bg-white hover:text-black"
-                    onClick={() => window.open(project.githubUrl, '_blank')}
-                  >
-                    <Github className="w-4 h-4 mr-2" />
-                    Código
-                  </Button>
-                </div>
               </div>
 
               <CardHeader>
@@ -204,14 +245,33 @@ export function ProjectsSection() {
 
                 {/* Action Buttons */}
                 <div className="flex gap-2">
-                  <Button
-                    size="sm"
-                    className="flex-1 bg-[#B13BFF] hover:bg-[#A4DD00] text-black"
-                    onClick={() => window.open(project.demoUrl, '_blank')}
-                  >
-                    <ExternalLink className="w-4 h-4 mr-2" />
-                    Ver Proyecto
-                  </Button>
+                  {project.demoUrl && project.demoUrl !== "#" ? (
+                    <Button
+                      size="sm"
+                      className="flex-1 bg-[#B13BFF] hover:bg-[#A4DD00] text-black"
+                      onClick={() => window.open(project.demoUrl, '_blank')}
+                    >
+                      <ExternalLink className="w-4 h-4 mr-2" />
+                      Ver Proyecto
+                    </Button>
+                  ) : project.githubUrl && project.githubUrl !== "#" ? (
+                    <Button
+                      size="sm"
+                      className="flex-1 bg-[#B13BFF] hover:bg-[#A4DD00] text-black"
+                      onClick={() => window.open(project.githubUrl, '_blank')}
+                    >
+                      <Github className="w-4 h-4 mr-2" />
+                      Ver en GitHub
+                    </Button>
+                  ) : (
+                    <Button
+                      size="sm"
+                      disabled
+                      className="flex-1 bg-gray-700 text-gray-300 cursor-not-allowed"
+                    >
+                      Próximamente
+                    </Button>
+                  )}
                 </div>
               </CardContent>
             </Card>

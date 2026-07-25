@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" width="800" height="450" role="img" aria-label="efengine — Fase 2: Renderer básico, mallas y shaders">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0b0616"/>
+      <stop offset="1" stop-color="#1a0b33"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#B13BFF"/>
+      <stop offset="1" stop-color="#471396"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="450" fill="url(#bg)"/>
+  <g stroke="#B13BFF" stroke-opacity="0.10" stroke-width="1">
+    <path d="M0 112.5 H800 M0 225 H800 M0 337.5 H800 M160 0 V450 M320 0 V450 M480 0 V450 M640 0 V450"/>
+  </g>
+  <g stroke="#B13BFF" stroke-opacity="0.5" fill="none" stroke-width="1.5">
+    <path d="M560 120 L680 150 L640 260 L520 240 Z"/>
+    <path d="M560 120 L640 260 M680 150 L520 240 M600 90 L560 120 M600 90 L680 150 M600 90 L640 260 M600 90 L520 240"/>
+  </g>
+  <rect x="24" y="24" width="752" height="402" rx="16" fill="none" stroke="#B13BFF" stroke-opacity="0.35"/>
+  <text x="56" y="90" fill="#B13BFF" font-family="Montserrat, Arial, sans-serif" font-size="22" font-weight="700" letter-spacing="2">EFENGINE</text>
+  <text x="56" y="140" fill="#8a7bb8" font-family="Montserrat, Arial, sans-serif" font-size="18" font-weight="600">FASE 2</text>
+  <text x="56" y="200" fill="#ffffff" font-family="Montserrat, Arial, sans-serif" font-size="40" font-weight="800">Renderer básico</text>
+  <text x="56" y="248" fill="#ffffff" font-family="Montserrat, Arial, sans-serif" font-size="40" font-weight="800">mallas &amp; shaders</text>
+  <text x="56" y="300" fill="#c9b8ff" font-family="Montserrat, Arial, sans-serif" font-size="20" font-weight="500">VAO/VBO · GLSL · Mesh &amp; Model</text>
+  <rect x="56" y="330" width="220" height="6" rx="3" fill="url(#accent)"/>
+  <text x="56" y="404" fill="#5b4a80" font-family="Montserrat, Arial, sans-serif" font-size="14">Placeholder — reemplazar por captura real</text>
+</svg>
