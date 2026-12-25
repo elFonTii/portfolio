@@ -9,7 +9,7 @@ const SITE = 'https://www.ffontana.dev';
 export default defineConfig({
   site: SITE,
   trailingSlash: 'never',
-  build: { format: 'file', inlineStylesheets: 'auto' },
+  build: { format: 'file', assets: 'assets' },
   integrations: [
     sitemap({
       filter: (page) => page.replace(/\/$/, '') !== SITE,

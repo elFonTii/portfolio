@@ -11,7 +11,7 @@ for (const file of walk('preview').filter((f) => /\.(html|css|js)$/.test(f))) {
   let s = readFileSync(file, 'utf8');
   if (file.endsWith('.html'))
     s = s.replace(/(href|src)="\/([^"#]*)(#[^"]*)?"/g, (_, a, path, hash = '') => `${a}="${rel(/\.\w+$/.test(path) ? path : `${path}.html`)}${hash}"`);
-  s = s.replace(/url\(\/(_astro\/[^)]+)\)/g, (_, path) => `url(${rel(path)})`);
+  s = s.replace(/url\(\/(assets\/[^)]+)\)/g, (_, path) => `url(${rel(path)})`);
   writeFileSync(file, s);
 }
 // The language choice is the site's own redirect; here, open on Spanish.
