@@ -123,7 +123,7 @@ html:not(.gl) .ch3 { background: var(--night); color: var(--salt); }
 .passes { display: grid; place-items: center; perspective: 1100px; overflow: clip; min-height: 330px; }
 .stackup { position: relative; width: min(330px, 66%); aspect-ratio: 16/10; transform-style: preserve-3d; transform: translateY(8px) rotateX(58deg) rotateZ(-36deg); }
 .card .stackup { transform: rotateX(58deg) rotateZ(-36deg) scale(0.84); }
-.layer { position: absolute; inset: 0; border-radius: 18px; border: 1.5px solid #ffffff70; transform: translateZ(calc((var(--i) - 2) * 40px)); transition: transform 0.9s var(--spring); background: color-mix(in oklab, var(--strong), var(--mid) calc(var(--i) * 20%)); opacity: 0.94; }
+.layer { position: absolute; inset: 0; border-radius: 18px; border: 1.5px solid #ffffff70; transform: translateZ(calc((var(--i) - 2) * 40px)); transition: transform 0.9s var(--spring); background: color-mix(in oklab, var(--strong), var(--mid) calc(var(--i) * 29%)); opacity: 0.94; }
 .layer:last-child { background: linear-gradient(120deg, var(--accent), var(--accent-pale) 85%); }
 .layer b { position: absolute; left: 14px; bottom: 9px; font-size: 0.95rem; font-weight: 620; }
 .layer:nth-child(n + 3) b, .layer:last-child b { color: var(--ink); }
