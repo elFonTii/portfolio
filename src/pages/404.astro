@@ -1,0 +1,10 @@
+---
+import Base from '../layouts/Base.astro';
+import Nav from '../components/Nav.astro';
+import { content } from '../data/content';
+const c = content.en.notFound;
+---
+<Base lang="en" title={c.title} description={c.p} paths={{ en: '/en', es: '/es' }} noindex bodyClass="inner">
+  <Nav lang="en" other="/es" from="404" />
+  <main id="main"><div class="case-head c-app"><h1>{c.title}</h1><p>{c.p}</p><p><a class="btn sun" href="/en">{c.cta}</a></p></div></main>
+</Base>

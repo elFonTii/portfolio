@@ -1,0 +1,19 @@
+---
+import { cal, content, type Lang } from '../data/content';
+interface Props { lang: Lang; other: string; home?: boolean; from: string }
+const { lang, other, home = false, from } = Astro.props;
+const t = content[lang].nav;
+const base = home ? '' : `/${lang}`;
+const items = [['work', t.work], ['stack', t.stack], ['hire', t.hire], ['contact', t.contact]];
+---
+<header class="top">
+  <a class="name" href={`/${lang}`} aria-label={t.home}>Felipe Fontana</a>
+  <a class="lang" href={other} hreflang={lang === 'en' ? 'es' : 'en'} lang={lang === 'en' ? 'es' : 'en'}>{t.other}</a>
+</header>
+<nav class="dock" aria-label={t.label} data-solid>
+  <ul>
+    <li class="pill" aria-hidden="true"></li>
+    {items.map(([id, label]) => <li class={`to-${id}`}><a href={`${base}#${id}`} data-spy={home ? id : undefined}>{label}</a></li>)}
+  </ul>
+  <a class="btn sun" href={cal(`dock-${from}`)} data-track="book_call" data-from="dock">{t.book}</a>
+</nav>

@@ -1,0 +1,47 @@
+---
+// One drawing per project, made from the project's own numbers.
+import { content, type Lang } from '../data/content';
+const { slug, lang } = Astro.props as { slug: string; lang: Lang };
+const layers = content[lang].engineFig;
+// Deterministic jitter for bar heights and trace offsets.
+const n = (i: number) => { const s = Math.sin(i * 91.7) * 4375.85; return s - Math.floor(s); };
+const trace = [[0, 96], [4, 30], [12, 18], [36, 52], [40, 20], [62, 24], [64, 14]];
+---
+{slug === 'provincia-core-services-migration' && (
+  <div class="fig repos" aria-hidden="true">
+    {Array.from({ length: 7 }, (_, r) => (
+      <div class="repo" style={`--r:${r}`}>{Array.from({ length: 12 }, () => <i />)}</div>
+    ))}
+    <div class="ends"><span>Axis2, Java 8</span><span>Spring Boot 3, Java 17</span></div>
+  </div>
+)}
+{slug === 'bbva-api-migration' && (
+  <div class="fig cover" aria-hidden="true">
+    <div class="bars">{Array.from({ length: 48 }, (_, i) => <i style={`--a:${14 + n(i) * 12}%;--b:${85 + n(i + 60) * 11}%;--i:${i}`} />)}</div>
+    <div class="gate"><span>85%</span></div>
+  </div>
+)}
+{slug === 'efengine' && (
+  <div class="fig passes" aria-hidden="true">
+    <div class="stackup">{layers.map((l, i) => <div class="layer" style={`--i:${i}`}><b>{l}</b></div>)}</div>
+  </div>
+)}
+{slug === 'bbva-app-personas' && (
+  <div class="fig trace" aria-hidden="true">
+    {trace.map(([x, w], i) => <i class={i === 5 ? 'hot' : ''} style={`--x:${x}%;--w:${w}%;--i:${i}`} />)}
+  </div>
+)}
+{slug === 'winterbotham-mobile-banking' && (
+  <div class="fig phone" aria-hidden="true">
+    <div class="body"><div class="bal"></div><div class="row"></div><div class="row"></div><div class="row"></div>
+      <div class="sheet"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><circle cx="18" cy="17" r="8" /><path d="M5 40c1-9 6-13 13-13 3 0 5 .6 7 1.8" /><circle cx="34" cy="26" r="6" /><path d="M34 32v11l3-2.6M34 37l3-2" /></svg><b>WebAuthn</b></div>
+    </div>
+  </div>
+)}
+{slug === 'mhc-cli' && (
+  <div class="fig mails" aria-hidden="true">
+    <div class="in">{[0, 1, 2, 3].map((i) => <i style={`--i:${i}`}><em></em><em></em></i>)}</div>
+    <svg viewBox="0 0 40 20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 10h34M28 3l8 7-8 7" /></svg>
+    <div class="out">{[72, 48, 88, 60].map((w, i) => <i class={i === 2 ? 'hot' : ''} style={`--w:${w}%`} />)}</div>
+  </div>
+)}

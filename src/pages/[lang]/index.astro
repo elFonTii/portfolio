@@ -1,0 +1,116 @@
+---
+import Base from '../../layouts/Base.astro';
+import Nav from '../../components/Nav.astro';
+import Footer from '../../components/Footer.astro';
+import Figure from '../../components/Figure.astro';
+import { cal, content, EMAIL, GUIDE, LANGS, LINKS, mail, SITE, type Lang } from '../../data/content';
+import { person } from '../../data/schema';
+
+export const getStaticPaths = () => LANGS.map((lang) => ({ params: { lang } }));
+const lang = Astro.params.lang as Lang;
+const c = content[lang];
+const storyLinks = ['provincia-core-services-migration', 'bbva-api-migration', 'efengine'];
+const schema = [
+  { '@type': 'ProfilePage', '@id': `${SITE}/${lang}#page`, url: `${SITE}/${lang}`, name: c.home.title, inLanguage: lang, mainEntity: { '@id': `${SITE}/#felipe` } },
+  { '@type': 'WebSite', '@id': `${SITE}/#site`, url: SITE, name: 'Felipe Fontana', inLanguage: LANGS },
+  person(lang),
+];
+---
+<Base lang={lang} title={c.home.title} description={c.home.description} paths={{ en: '/en', es: '/es' }} schema={schema} type="profile">
+  <canvas id="sky" aria-hidden="true"></canvas>
+  <Nav lang={lang} other={lang === 'en' ? '/es' : '/en'} home from="home" />
+  <main id="main">
+    <section class="hero" data-chapter>
+      <div>
+        <h1>{c.hero.h1}</h1>
+        <p class="lead">{c.hero.p}</p>
+        <p class="actions">
+          <a class="btn sun" href={cal('hero')} data-track="book_call" data-from="hero">{c.hero.cta}</a>
+          <a class="btn glass" href="#work">{c.hero.second}</a>
+        </p>
+      </div>
+      <p class="note"><span class="mouse">{c.hero.note}</span><span class="touch">{c.hero.noteTouch}</span></p>
+    </section>
+
+    {c.story.map((s, i) => (
+      <section class={`chapter ch${i + 1}`} data-chapter>
+        <div>
+          <h2>{i === 1 && <span class="big" data-coverage>85%</span>}{s.h}</h2>
+          <p>{s.p}</p>
+          <p><a class="more" href={`/${lang}/work/${storyLinks[i]}`}>{s.link}</a></p>
+        </div>
+      </section>
+    ))}
+
+    <div class="solid" data-cover>
+      <section id="work" class="work">
+        <div class="head"><h2>{c.work.h}</h2><p>{c.work.p}</p></div>
+        <ul class="cards">
+          {c.cases.map((w) => (
+            <li class={`card c-${w.slug}`} style={`view-transition-name:c-${w.slug}`}>
+              <Figure slug={w.slug} lang={lang} />
+              <div class="text">
+                <p class="meta">{w.kind}, {w.when}</p>
+                <h3><a href={`/${lang}/work/${w.slug}`}>{w.name}</a></h3>
+                <p>{w.card}</p>
+              </div>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section id="stack" class="stack">
+        <h2>{c.stack.h}</h2>
+        <dl>{c.stack.groups.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+      </section>
+
+      <section id="hire" class="hire">
+        <h2>{c.hire.h}</h2>
+        <ul class="offers">
+          {c.hire.offers.map((o) => (
+            <li>
+              <h3>{o.h}</h3><p>{o.p}</p>
+              {o.id === 'role'
+                ? <a class="btn ink" href={mail(o.subject)} data-track="email" data-from={o.id}>{o.cta}</a>
+                : <a class="btn ink" href={cal(o.id)} data-track="book_call" data-from={o.id}>{o.cta}</a>}
+            </li>
+          ))}
+        </ul>
+        <div class="pair">
+          <a class="guide" href={`/${lang}/${GUIDE[lang]}`}>
+            <h3>{c.hire.guide[0]}</h3><p>{c.hire.guide[1]}</p><span class="more">{c.hire.guide[2]}</span>
+          </a>
+          <div class="facts">
+            <h3>{c.hire.factsH}</h3>
+            <dl>{c.hire.facts.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+            <a class="more" href={LINKS.resume} data-track="resume">{c.hire.resume}</a>
+          </div>
+        </div>
+      </section>
+
+      <section class="archive">
+        <h2>{c.archive.h}</h2>
+        <ul>
+          {c.archive.items.map(([name, year, text, href]) => (
+            <li>{href ? <a href={href}>{name}</a> : <b>{name}</b>}<span>{text}</span><time>{year}</time></li>
+          ))}
+        </ul>
+      </section>
+    </div>
+
+    <section id="contact" class="contact" data-chapter>
+      <div>
+        <h2>{c.contact.h}</h2>
+        <p>{c.contact.p}</p>
+        <p class="mail"><a href={mail('')} data-track="email" data-from="contact">{EMAIL}</a></p>
+        <p class="actions">
+          <a class="btn sun" href={cal('contact')} data-track="book_call" data-from="contact">{c.hero.cta}</a>
+          <button class="btn glass" type="button" data-copy={EMAIL} data-done={c.contact.copied} data-track="copy_email"><span aria-live="polite">{c.contact.copy}</span></button>
+        </p>
+        <p class="clock" data-clock data-time={c.contact.time} data-same={c.contact.same} data-ahead={c.contact.ahead} data-behind={c.contact.behind}>Uruguay, UTC−3</p>
+      </div>
+      <Footer lang={lang} />
+    </section>
+  </main>
+  <script>import '../../scripts/home';</script>
+</Base>

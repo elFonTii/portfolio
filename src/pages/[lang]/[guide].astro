@@ -1,0 +1,36 @@
+---
+import Base from '../../layouts/Base.astro';
+import Nav from '../../components/Nav.astro';
+import Footer from '../../components/Footer.astro';
+import Figure from '../../components/Figure.astro';
+import { cal, content, GUIDE, LANGS, SITE, type Lang } from '../../data/content';
+import { crumbs, person } from '../../data/schema';
+
+export const getStaticPaths = () => LANGS.map((lang) => ({ params: { lang, guide: GUIDE[lang] } }));
+const lang = Astro.params.lang as Lang;
+const c = content[lang];
+const g = c.guide;
+const paths = { en: `/en/${GUIDE.en}`, es: `/es/${GUIDE.es}` };
+const caseSlug = 'provincia-core-services-migration';
+const schema = [
+  { '@type': 'TechArticle', headline: g.h1, description: g.description, url: SITE + paths[lang], image: `${SITE}/og/guide-${lang}.jpg`, inLanguage: lang, author: { '@id': `${SITE}/#felipe` } },
+  person(lang),
+  crumbs(lang, g.h1, paths[lang]),
+];
+---
+<Base lang={lang} title={g.title} description={g.description} paths={paths} og="guide" type="article" schema={schema} bodyClass="inner">
+  <Nav lang={lang} other={paths[lang === 'en' ? 'es' : 'en']} from="guide" />
+  <main id="main">
+    <article>
+      <header class="case-head c-guide"><div><h1>{g.h1}</h1><p>{g.lead}</p></div><Figure slug={caseSlug} lang={lang} /></header>
+      <div class="prose">
+        {g.sections.map((s) => <section><h2>{s.h}</h2><div>{s.p.map((p) => <p>{p}</p>)}</div></section>)}
+      </div>
+    </article>
+    <aside class="ask">
+      <div><h2>{g.cta}</h2><p>{g.ctaP}</p><a class="btn ink" href={cal('guide')} data-track="book_call" data-from="guide">{c.hero.cta}</a></div>
+      <a class="next" href={`/${lang}/work/${caseSlug}`}><span>{c.story[0].link}</span><b>{c.cases[0].name}</b><span>{c.cases[0].card}</span></a>
+    </aside>
+  </main>
+  <Footer lang={lang} />
+</Base>

@@ -1,0 +1,9 @@
+---
+import { content, LINKS, type Lang } from '../data/content';
+const { lang } = Astro.props as { lang: Lang };
+const c = content[lang];
+---
+<footer>
+  <p>© {new Date().getFullYear()} Felipe Fontana. {c.footer}</p>
+  <p><a href={LINKS.linkedin}>LinkedIn</a><a href={LINKS.github}>GitHub</a><a href={LINKS.resume} data-track="resume">{lang === 'en' ? 'Résumé' : 'CV'}</a></p>
+</footer>

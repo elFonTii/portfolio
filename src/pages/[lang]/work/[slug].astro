@@ -1,0 +1,49 @@
+---
+import Base from '../../../layouts/Base.astro';
+import Nav from '../../../components/Nav.astro';
+import Footer from '../../../components/Footer.astro';
+import Figure from '../../../components/Figure.astro';
+import { cal, content, LANGS, SITE, type Lang } from '../../../data/content';
+import { crumbs, person } from '../../../data/schema';
+
+export const getStaticPaths = () => LANGS.flatMap((lang) => content[lang].cases.map((w) => ({ params: { lang, slug: w.slug } })));
+const { lang, slug } = Astro.params as { lang: Lang; slug: string };
+const c = content[lang];
+const i = c.cases.findIndex((w) => w.slug === slug);
+const w = c.cases[i];
+const next = c.cases[(i + 1) % c.cases.length];
+const paths = { en: `/en/work/${slug}`, es: `/es/work/${slug}` };
+const work = slug === 'efengine'
+  ? { '@type': 'SoftwareSourceCode', name: w.name, codeRepository: w.link![1], programmingLanguage: 'C++' }
+  : { '@type': 'CreativeWork', name: w.title };
+const schema = [
+  { ...work, description: w.description, url: SITE + paths[lang], inLanguage: lang, author: { '@id': `${SITE}/#felipe` } },
+  person(lang),
+  crumbs(lang, w.name, paths[lang]),
+];
+---
+<Base lang={lang} title={`${w.title} | Felipe Fontana`} description={w.description} paths={paths} og={slug} type="article" schema={schema} bodyClass="inner">
+  <Nav lang={lang} other={paths[lang === 'en' ? 'es' : 'en']} from={slug} />
+  <main id="main">
+    <article>
+      <header class={`case-head c-${slug}`} style={`view-transition-name:c-${slug}`}>
+        <div>
+          <p class="meta"><a href={`/${lang}#work`}>{c.caseUi.back}</a></p>
+          <h1>{w.title}</h1>
+          <p class="meta">{w.name}. {w.kind}, {w.when}</p>
+        </div>
+        <Figure slug={slug} lang={lang} />
+      </header>
+      <dl class="figures">{w.facts.map(([k, v]) => <div><dt>{v}</dt><dd>{k}</dd></div>)}</dl>
+      <div class="prose">
+        {w.body.map((b) => <section><h2>{b.h}</h2><div>{b.p.map((p) => <p>{p}</p>)}</div></section>)}
+        <section><h2>{c.caseUi.stack}</h2><div><p>{w.stack.join(', ')}.</p>{w.link && <p><a class="btn ink" href={w.link[1]}>{w.link[0]}</a></p>}</div></section>
+      </div>
+    </article>
+    <aside class="ask">
+      <div><h2>{c.caseUi.ask}</h2><p>{c.caseUi.askP}</p><a class="btn ink" href={cal(slug)} data-track="book_call" data-from={slug}>{c.hero.cta}</a></div>
+      <a class="next" href={`/${lang}/work/${next.slug}`}><span>{c.caseUi.next}</span><b>{next.name}</b><span>{next.card}</span></a>
+    </aside>
+  </main>
+  <Footer lang={lang} />
+</Base>
