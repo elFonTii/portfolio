@@ -9,6 +9,7 @@ for (const file of walk('preview').filter((f) => /\.(html|css|js)$/.test(f))) {
   const here = dirname(relative('preview', file));
   const rel = (path) => { const r = posix.relative(here, path); return r.startsWith('.') ? r : `./${r}`; };
   let s = readFileSync(file, 'utf8');
+  s = s.replaceAll('"/docs/resume.pdf"', '"https://www.ffontana.dev/docs/resume.pdf"');
   if (file.endsWith('.html'))
     s = s.replace(/(href|src)="\/([^"#]*)(#[^"]*)?"/g, (_, a, path, hash = '') => `${a}="${rel(/\.\w+$/.test(path) ? path : `${path}.html`)}${hash}"`);
   s = s.replace(/url\(\/(assets\/[^)]+)\)/g, (_, path) => `url(${rel(path)})`);

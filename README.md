@@ -27,6 +27,10 @@ With `npm run build && npm run preview` running, `node scripts/og.mjs` rewrites 
 
 Links and buttons carry `data-track`. `src/scripts/track.ts` sends `book_call`, `email`, `copy_email` and `resume` to Vercel Analytics, Plausible or a `dataLayer`, whichever is installed. None is installed yet.
 
-## Before going live
+## Colours
 
-`resume.pdf` is linked at `/docs/resume.pdf` on the live domain and is not in this repository. Copy it to `public/docs/resume.pdf` before pointing the domain here.
+`src/palettes.ts` holds every colour, for the page and the 3D scene. Change `ACTIVE` to switch between `coral`, `copper` and `violet`, or try one with `PUBLIC_PALETTE=violet npm run dev`. After switching, update `public/favicon.svg` and the social images.
+
+## Résumé
+
+Edit `scripts/resume.html`, then run `node scripts/resume.mjs` to rewrite `public/docs/resume.pdf`.

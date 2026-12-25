@@ -1,5 +1,6 @@
 // A small WebGL2 renderer for one job: 4,600 spring-driven blocks, one
 // shadow-casting light and a sky that follows the hour of the chapter.
+import { palette } from '../palettes';
 import { N, coverageColors, layouts, linear, type Layout } from './layouts';
 
 type V3 = [number, number, number];
@@ -16,22 +17,23 @@ const LOW = [-0.56, -0.38, -0.46, -0.3, -0.56];
 const srgb = (hex: string) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255) as V3;
 const scale = (c: V3, k: number) => c.map((v) => v * k) as V3;
 
+const H = palette.hours;
 const CHAPTERS: Chapter[] = [
   { yaw: -0.62, pitch: 0.2, dist: 98, lookY: 13.5, // early morning
-    sky: srgb('#3d9fe3'), horizon: srgb('#cdeafb'), glow: srgb('#fff0c4'),
-    sun: [0.72, 0.62, 0.55], sunColor: scale(linear('#fff0cf'), 2.5), ambient: scale(linear('#a9d6f5'), 0.85), shade: srgb('#7fb4da'), lamp: 0 },
+    sky: srgb(H[0].sky), horizon: srgb(H[0].horizon), glow: srgb(H[0].glow),
+    sun: [0.72, 0.62, 0.55], sunColor: scale(linear(H[0].sun), 2.5), ambient: scale(linear(H[0].ambient), 0.85), shade: srgb(H[0].shade), lamp: 0 },
   { yaw: 0.5, pitch: 0.52, dist: 104, lookY: 3, // late morning
-    sky: srgb('#5cb6ee'), horizon: srgb('#def2fd'), glow: srgb('#ffffff'),
-    sun: [0.45, 0.85, 0.4], sunColor: scale(linear('#fff8ea'), 2.1), ambient: scale(linear('#b5dcf7'), 0.75), shade: srgb('#8dbfe2'), lamp: 0 },
+    sky: srgb(H[1].sky), horizon: srgb(H[1].horizon), glow: srgb(H[1].glow),
+    sun: [0.45, 0.85, 0.4], sunColor: scale(linear(H[1].sun), 2.1), ambient: scale(linear(H[1].ambient), 0.75), shade: srgb(H[1].shade), lamp: 0 },
   { yaw: -0.52, pitch: 0.36, dist: 108, lookY: 10.5, // golden hour
-    sky: srgb('#ffb11c'), horizon: srgb('#ffd980'), glow: srgb('#fff0bf'),
-    sun: [-0.8, 0.52, 0.5], sunColor: scale(linear('#fff0d2'), 2.4), ambient: scale(linear('#ffd58a'), 0.6), shade: srgb('#d9912a'), lamp: 0 },
+    sky: srgb(H[2].sky), horizon: srgb(H[2].horizon), glow: srgb(H[2].glow),
+    sun: [-0.8, 0.52, 0.5], sunColor: scale(linear(H[2].sun), 2.4), ambient: scale(linear(H[2].ambient), 0.6), shade: srgb(H[2].shade), lamp: 0 },
   { yaw: 0.42, pitch: 0.4, dist: 96, lookY: 2, // night
-    sky: srgb('#06182d'), horizon: srgb('#123a63'), glow: srgb('#1e5a90'),
-    sun: [-0.55, 0.6, -0.5], sunColor: scale(linear('#9fcbff'), 1.15), ambient: scale(linear('#3f78b5'), 0.38), shade: srgb('#0a2443'), lamp: 1 },
+    sky: srgb(H[3].sky), horizon: srgb(H[3].horizon), glow: srgb(H[3].glow),
+    sun: [-0.55, 0.6, -0.5], sunColor: scale(linear(H[3].sun), 1.15), ambient: scale(linear(H[3].ambient), 0.38), shade: srgb(H[3].shade), lamp: 1 },
   { yaw: 0, pitch: 0.05, dist: 128, lookY: 21, // sunrise again
-    sky: srgb('#3d9fe3'), horizon: srgb('#d9f0fd'), glow: srgb('#fff0c0'),
-    sun: [0.35, 0.6, 0.75], sunColor: scale(linear('#fff2d2'), 2.0), ambient: scale(linear('#ffdf9a'), 0.95), shade: srgb('#8fc3e6'), lamp: 0 },
+    sky: srgb(H[4].sky), horizon: srgb(H[4].horizon), glow: srgb(H[4].glow),
+    sun: [0.35, 0.6, 0.75], sunColor: scale(linear(H[4].sun), 2.0), ambient: scale(linear(H[4].ambient), 0.95), shade: srgb(H[4].shade), lamp: 0 },
 ];
 
 const BLOCK_VS = `#version 300 es
@@ -365,7 +367,7 @@ export function createScene(canvas: HTMLCanvasElement, reduced: boolean): Scene 
     gl!.uniform3fv(block.u('uEye'), eye);
     const lamp = m(a.lamp, b.lamp), orbit = reduced ? 0.6 : time * 0.35;
     gl!.uniform3fv(block.u('uLamp'), [Math.sin(orbit) * 24, 9, Math.cos(orbit * 0.8) * 12]);
-    gl!.uniform3fv(block.u('uLampColor'), scale(linear('#ff9c4e'), lamp * 9));
+    gl!.uniform3fv(block.u('uLampColor'), scale(linear(palette.lamp), lamp * 9));
     gl!.bindVertexArray(blocksVao); gl!.drawElementsInstanced(gl!.TRIANGLES, mesh.idx.length, gl!.UNSIGNED_SHORT, 0, N);
   }
 

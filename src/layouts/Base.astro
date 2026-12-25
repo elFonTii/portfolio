@@ -2,6 +2,7 @@
 import '@fontsource-variable/mona-sans/wdth.css';
 import '../styles/global.css';
 import fontUrl from '@fontsource-variable/mona-sans/files/mona-sans-latin-wdth-normal.woff2?url';
+import { cssVars, palette } from '../palettes';
 import { content, LANGS, SITE, type Lang } from '../data/content';
 
 interface Props {
@@ -46,7 +47,8 @@ const image = `${SITE}/og/${og}-${lang}.jpg`;
     <meta property="og:locale" content={lang === 'en' ? 'en_US' : 'es_UY'} />
     <meta property="og:locale:alternate" content={lang === 'en' ? 'es_UY' : 'en_US'} />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="theme-color" content="#3d9fe3" />
+    <meta name="theme-color" content={palette.hours[0].sky} />
+    <style is:inline set:html={cssVars} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="preload" href={fontUrl} as="font" type="font/woff2" crossorigin />
     {schema.length > 0 && <script type="application/ld+json" is:inline set:html={JSON.stringify({ '@context': 'https://schema.org', '@graph': schema }).replace(/</g, '\\u003c')} />}

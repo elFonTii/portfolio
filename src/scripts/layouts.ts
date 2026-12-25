@@ -1,6 +1,8 @@
 // Where each of the 4,600 blocks sits in every chapter of the page.
 // One block stands for one of the ~4,600 classes moved off Axis2 / Java 8.
 
+import { palette } from '../palettes';
+
 export const N = 4600;
 
 export interface Layout {
@@ -14,13 +16,12 @@ export interface Layout {
 export const linear = (hex: string): [number, number, number] =>
   [1, 3, 5].map((i) => (parseInt(hex.slice(i, i + 2), 16) / 255) ** 2.2) as [number, number, number];
 
-const INK = linear('#1d4a78');
-const INK_DEEP = linear('#12355c');
-const SALT = linear('#f7fbff');
-const SUN = linear('#ffae1a');
-const SUN_PALE = linear('#ffcd5c');
-const SEA = linear('#2b5f92');
-const SHORE = linear('#7fb0d6');
+const INK = linear(palette.legacy[0]);
+const INK_DEEP = linear(palette.legacy[1]);
+const SALT = linear(palette.fresh);
+const SUN = linear(palette.accent);
+const SEA = linear(palette.land[0]);
+const SHORE = linear(palette.land[1]);
 
 function random(seed: number) {
   return () => {
@@ -32,6 +33,7 @@ function random(seed: number) {
 }
 
 const mix = (a: number[], b: number[], t: number) => a.map((v, i) => v + (b[i] - v) * t);
+const SUN_PALE = mix(SUN, SALT, 0.3);
 
 type Block = { p: number[]; c: number[]; a?: number; l?: number };
 

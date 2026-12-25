@@ -4,7 +4,7 @@ export const SITE = 'https://www.ffontana.dev';
 export const EMAIL = 'contacto@ffontana.dev';
 export const GUIDE: Record<Lang, string> = { en: 'axis2-to-spring-boot-migration', es: 'migracion-axis2-a-spring-boot' };
 export const LINKS = {
-  resume: 'https://www.ffontana.dev/docs/resume.pdf',
+  resume: '/docs/resume.pdf',
   linkedin: 'https://www.linkedin.com/in/felipefontana',
   github: 'https://github.com/ffontanadev',
   engine: 'https://github.com/elFonTii/efengine',
@@ -74,6 +74,7 @@ const en = {
       ['Based in', 'Young, Uruguay (UTC−3)'],
       ['US overlap', 'Full Eastern-hours overlap'],
       ['Experience', 'Four years in banking, at Magenta Innova'],
+      ['Education', 'Hack Academy, full-stack development (600+ hours). UTU, information technology'],
       ['Contract', 'Contractor or employer of record'],
       ['Relocation', 'Open, for the right role'],
     ],
@@ -113,15 +114,15 @@ const en = {
     {
       slug: 'bbva-api-migration', name: 'BBVA', kind: 'API migration and test coverage', when: '2025',
       title: 'Taking 48 bank APIs from 20% to 85% test coverage',
-      card: 'About 48 APIs migrated to Spring Boot, with coverage on new endpoints raised from 20% to over 85%.',
-      description: 'Case study: about 48 BBVA APIs migrated to Spring Boot and Java 17 by a team of ten, raising test coverage on new endpoints from 20% to over 85%.',
-      facts: [['~48', 'APIs migrated'], ['20% → 85%', 'coverage on new endpoints'], ['10', 'engineers on the team']],
+      card: 'Pre-migration work on about 48 APIs, with test coverage on new endpoints raised from 20% to over 85%.',
+      description: 'Case study: a team of ten prepared about 48 BBVA APIs for Spring Boot and Java 17, raising test coverage on new endpoints from 20% to over 85%.',
+      facts: [['~48', 'APIs prepared to migrate'], ['20% → 85%', 'coverage on new endpoints'], ['10', 'engineers on the team']],
       body: [
         { h: 'Where it started', p: ['About 48 APIs had to move to Spring Boot and Java 17. Coverage on new endpoints sat at 20%, which made every release a matter of trust.'] },
-        { h: 'What we did', p: ['I worked in a team of ten engineers. We migrated the APIs and wrote the JUnit 5 tests that took coverage on new endpoints past 85%.'] },
+        { h: 'What we did', p: ['I worked in a team of ten engineers. We did the groundwork for the migration, cleared linting problems out of the legacy code and wrote the JUnit and Mockito tests that took coverage on new endpoints past 85%.'] },
         { h: 'How it stayed that way', p: ['Deployments went through Jenkins to OpenShift, with SonarQube as a gate. Code that missed the bar didn’t ship.'] },
       ],
-      stack: ['Java 17', 'Spring Boot', 'JUnit 5', 'SonarQube', 'Jenkins', 'OpenShift'],
+      stack: ['Java 17', 'Spring Boot', 'JUnit 5', 'Mockito', 'SonarQube', 'Jenkins', 'OpenShift'],
     },
     {
       slug: 'efengine', name: 'EFENGINE', kind: 'Personal, 3D engine', when: '2026, ongoing',
@@ -241,6 +242,7 @@ const es: Content = {
       ['Ubicación', 'Young, Uruguay (UTC−3)'],
       ['Horario de EE. UU.', 'Coincidencia total con la costa este'],
       ['Experiencia', 'Cuatro años en banca, en Magenta Innova'],
+      ['Formación', 'Hack Academy, desarrollo full stack (más de 600 horas). UTU, informática'],
       ['Contrato', 'Contratista o employer of record'],
       ['Reubicación', 'Abierto, para el puesto indicado'],
     ],
@@ -280,15 +282,15 @@ const es: Content = {
     {
       slug: 'bbva-api-migration', name: 'BBVA', kind: 'Migración de APIs y cobertura', when: '2025',
       title: '48 APIs bancarias, de 20% a 85% de cobertura',
-      card: 'Unas 48 APIs migradas a Spring Boot, con la cobertura de los endpoints nuevos de 20% a más de 85%.',
-      description: 'Caso: unas 48 APIs de BBVA migradas a Spring Boot y Java 17 por un equipo de diez, con la cobertura de los endpoints nuevos de 20% a más de 85%.',
-      facts: [['~48', 'APIs migradas'], ['20% → 85%', 'cobertura en endpoints nuevos'], ['10', 'ingenieros en el equipo']],
+      card: 'Trabajo previo a la migración de unas 48 APIs, con la cobertura de los endpoints nuevos de 20% a más de 85%.',
+      description: 'Caso: un equipo de diez preparó unas 48 APIs de BBVA para Spring Boot y Java 17 y llevó la cobertura de los endpoints nuevos de 20% a más de 85%.',
+      facts: [['~48', 'APIs preparadas para migrar'], ['20% → 85%', 'cobertura en endpoints nuevos'], ['10', 'ingenieros en el equipo']],
       body: [
         { h: 'Punto de partida', p: ['Unas 48 APIs tenían que pasar a Spring Boot y Java 17. La cobertura de los endpoints nuevos estaba en 20%, así que cada entrega era un acto de fe.'] },
-        { h: 'Qué hicimos', p: ['Trabajé en un equipo de diez ingenieros. Migramos las APIs y escribimos los tests en JUnit 5 que llevaron la cobertura de los endpoints nuevos a más de 85%.'] },
+        { h: 'Qué hicimos', p: ['Trabajé en un equipo de diez ingenieros. Hicimos el trabajo previo a la migración, corregimos problemas de linting en el código heredado y escribimos los tests en JUnit y Mockito que llevaron la cobertura de los endpoints nuevos a más de 85%.'] },
         { h: 'Cómo se sostuvo', p: ['Los despliegues pasaban por Jenkins hacia OpenShift, con SonarQube como control. El código que no llegaba al mínimo no salía.'] },
       ],
-      stack: ['Java 17', 'Spring Boot', 'JUnit 5', 'SonarQube', 'Jenkins', 'OpenShift'],
+      stack: ['Java 17', 'Spring Boot', 'JUnit 5', 'Mockito', 'SonarQube', 'Jenkins', 'OpenShift'],
     },
     {
       slug: 'efengine', name: 'EFENGINE', kind: 'Personal, motor 3D', when: '2026, en curso',
